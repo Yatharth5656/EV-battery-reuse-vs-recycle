@@ -11,7 +11,7 @@ Run locally with:  streamlit run src/app.py
 
 import sys
 import os
-sys.path.insert(0, os.path.dirname(__file__))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from importlib import import_module
 
 import streamlit as st
@@ -27,7 +27,7 @@ recycle_mod = import_module("11_recycling_model")
 
 st.set_page_config(page_title="EV Battery Reuse vs Recycle", layout="wide")
 
-CONFIG_DIR = os.path.join(os.path.dirname(__file__), "..", "config")
+CONFIG_DIR = os.path.dirname(os.path.abspath(__file__))
 with open(os.path.join(CONFIG_DIR, "technical_assumptions.yaml")) as f:
     TECH = yaml.safe_load(f)
 with open(os.path.join(CONFIG_DIR, "economic_assumptions.yaml")) as f:
@@ -59,8 +59,8 @@ if input_mode == "Upload hourly CSV (8760 rows)":
         load = pd.Series(load_values, index=idx, name="load_kW")
     else:
         st.sidebar.info("No file uploaded — using the bundled sample industrial profile.")
-        df_sample = pd.read_csv(os.path.join(os.path.dirname(__file__), "..", "data", "processed",
-                                              "load_profile_validated.csv"), index_col=0, parse_dates=True)
+        df_sample = pd.read_csv(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                      "load_profile_validated.csv"), index_col=0, parse_dates=True)
         load = df_sample["load_kW"]
 else:
     avg_kW = st.sidebar.number_input("Average load (kW)", value=61.4, min_value=1.0)
