@@ -1,0 +1,8 @@
+threshold_kW,n_exceedance_hours,total_energy_above_threshold_kWh,n_events,max_event_duration_h,mean_event_duration_h,max_single_event_energy_kWh,max_required_discharge_power_kW
+150,256,1245.3,131,7,1.95,81.0,17.4
+145,471,3050.6,219,7,2.15,116.0,22.4
+140,748,6222.3,283,8,2.64,151.0,27.4
+135,953,10374.5,270,8,3.53,187.0,32.4
+130,1291,16082.5,268,8,4.82,227.0,37.4
+125,1524,23108.7,347,8,4.39,267.0,42.4
+120,1778,31570.3,325,8,5.47,307.0,47.4

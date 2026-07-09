@@ -1,0 +1,104 @@
+# Technical Assumptions
+# Status tags: dataset_derived | literature_derived | regulatory | scenario_assumption
+# All values are BASE case; sensitivity ranges used in Module 15.
+
+battery_general:
+  round_trip_efficiency_LFP:
+    value: 0.92
+    unit: fraction
+    source: "Typical LFP second-life RTE reported in second-life BESS literature (90-95% range)"
+    year: 2023
+    status: literature_derived
+    sensitivity_range: [0.88, 0.95]
+  round_trip_efficiency_NMC:
+    value: 0.90
+    unit: fraction
+    source: "Typical NMC second-life RTE, slightly lower than LFP due to higher impedance growth"
+    year: 2023
+    status: literature_derived
+    sensitivity_range: [0.85, 0.93]
+  soc_min:
+    value: 0.10
+    unit: fraction
+    source: "Conservative second-life SOC window (narrower than first-life to limit stress)"
+    status: scenario_assumption
+  soc_max:
+    value: 0.90
+    unit: fraction
+    source: "Conservative second-life SOC window"
+    status: scenario_assumption
+  second_life_EOL_threshold_LFP:
+    value: 0.60
+    unit: "fraction of ORIGINAL rated capacity"
+    source: "Common second-life EOL threshold range 50-60% of original capacity cited across second-life BESS literature"
+    status: literature_derived
+    sensitivity_range: [0.50, 0.65]
+  second_life_EOL_threshold_NMC:
+    value: 0.60
+    unit: "fraction of ORIGINAL rated capacity"
+    source: "Same convention as LFP; chemistry-specific fade curve differs, threshold convention shared in literature"
+    status: literature_derived
+    sensitivity_range: [0.50, 0.65]
+
+soh_scenarios:
+  values: [0.70, 0.75, 0.80]
+  optional_sensitivity_range: [0.65, 0.85]
+  status: scenario_assumption
+  source: "Brief-specified screening scenarios; consistent with typical EV retirement SOH band (70-80%) reported in second-life literature"
+
+degradation_model:
+  # Simplified semi-empirical calendar + cycle aging model
+  # CapacityLoss(t) = k_cal * sqrt(t_years) + k_cyc * EFC_cumulative
+  calendar_fade_coefficient_LFP:
+    value: 0.015
+    unit: "fraction capacity loss per sqrt(year)"
+    source: "Order-of-magnitude calendar fade rate for LFP second-life cells, literature-typical range 1-3%/sqrt(year)"
+    status: literature_derived
+    sensitivity_range: [0.010, 0.025]
+  calendar_fade_coefficient_NMC:
+    value: 0.020
+    unit: "fraction capacity loss per sqrt(year)"
+    source: "NMC calendar fade generally faster than LFP; literature-typical range 1.5-3.5%/sqrt(year)"
+    status: literature_derived
+    sensitivity_range: [0.015, 0.035]
+  cycle_fade_coefficient_LFP:
+    value: 0.00005
+    unit: "fraction capacity loss per equivalent full cycle"
+    source: "LFP cycle fade order-of-magnitude consistent with >3000 EFC to 20% fade in literature"
+    status: literature_derived
+    sensitivity_range: [0.00003, 0.00008]
+  cycle_fade_coefficient_NMC:
+    value: 0.00010
+    unit: "fraction capacity loss per equivalent full cycle"
+    source: "NMC cycle fade faster than LFP; order-of-magnitude consistent with 1500-2500 EFC to 20% fade"
+    status: literature_derived
+    sensitivity_range: [0.00007, 0.00015]
+  note: >
+    This is an explicitly SIMPLIFIED semi-empirical model for a screening-level
+    techno-economic study. It is NOT claimed to be electrochemically accurate.
+    Coefficients are order-of-magnitude, literature-consistent placeholders with
+    disclosed sensitivity ranges, not manufacturer-validated cell data.
+
+pcs_and_bos:
+  pcs_inverter_cost_per_kW:
+    value: 9500
+    unit: INR/kW
+    source: "Indian utility/C&I-scale PCS + inverter cost order-of-magnitude, literature/industry-report range for sub-100kW-500kW BESS retrofits"
+    status: literature_derived
+    sensitivity_range: [7000, 13000]
+  bos_installation_cost_per_kWh:
+    value: 4500
+    unit: INR/kWh
+    source: "Balance-of-system + installation cost order-of-magnitude for second-life containerized BESS in India"
+    status: literature_derived
+    sensitivity_range: [3000, 7000]
+  ems_cost_lumpsum:
+    value: 250000
+    unit: INR
+    source: "One-time EMS/controls integration cost, scenario assumption for a sub-500kWh industrial system"
+    status: scenario_assumption
+  diagnostic_testing_cost_per_kWh:
+    value: 800
+    unit: INR/kWh
+    source: "SOH/impedance/safety diagnostic testing cost order-of-magnitude"
+    status: scenario_assumption

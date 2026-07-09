@@ -1,0 +1,8 @@
+statistic,brief_supplied,dataset_computed,abs_pct_difference,material_discrepancy_gt_1pct
+annual_energy_MWh,537.62,537.623,0.001,False
+min_load_kW,17.4,17.4,0.0,False
+avg_load_kW,61.37,61.372,0.003,False
+max_load_kW,167.4,167.4,0.0,False
+load_factor_pct,36.66,36.662,0.005,False
+p95_kW,145.5,145.5,0.0,False
+p99_kW,155.24,155.241,0.001,False

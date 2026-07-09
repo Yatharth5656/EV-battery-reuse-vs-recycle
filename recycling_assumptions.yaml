@@ -1,0 +1,114 @@
+# Recycling Assumptions - Chemistry-Split (LFP vs NMC)
+# Regulatory context: India Battery Waste Management Rules (BWMR) 2022, amended 2025
+# Status tags: dataset_derived | literature_derived | regulatory | scenario_assumption
+
+regulatory_context:
+  rule_name: "Battery Waste Management Rules, 2022 (amended 2025)"
+  authority: "Ministry of Environment, Forest and Climate Change (MoEFCC); administered by CPCB"
+  notified: "24 August 2022"
+  source: "PIB press release PRID=1854433; IEA policy database; Gravita BWMR 2025 compliance guide"
+  status: regulatory
+  key_provisions_used_in_model:
+    epr_mechanism: "Extended Producer Responsibility; producers responsible for collection/recycling/refurbishment; EPR certificates tradeable via CPCB portal"
+    recovery_targets_EV_batteries_pct_of_dry_weight:
+      FY2024_25: 70
+      FY2025_26: 80
+      FY2026_27_onward: 90
+      source: "IEA policy summary and Gravita compliance guide (minor variation in source phrasing; 90% by 2026-27 used as base)"
+    second_life_recognition: "BWMR 2025 amendment formally recognises second-life/stationary storage as a valid pre-recycling use pathway; refurbishers must register on CPCB portal"
+    recycled_content_mandate: "From FY2027-28, minimum recycled-material content required in new batteries (5% rising to 20% by FY2030-31)"
+    epr_certificate_trading_price_range_INR_per_kg:
+      value_range: [5, 20]
+      source: "SORT Consultancy summary of CPCB EPR portal / Recykal platform trading"
+      status: literature_derived
+    environmental_compensation_penalty_note: "Non-compliance attracts Environmental Compensation levy; used qualitatively in Module 13/Discussion, not as a direct cash flow line in the base economic model"
+
+recycling_routes_considered:
+  - hydrometallurgical
+  - direct_recycling
+  - pyrometallurgical_reference_benchmark
+
+net_recycling_value:
+  # Net Recycling Value = Recovered Material Revenue - Collection - Transport - Pretreatment - Process Cost
+  # Values are per kWh of ORIGINAL rated battery capacity fed to recycling.
+  LFP:
+    hydrometallurgical_INR_per_kWh:
+      value: 430
+      unit: INR/kWh
+      source: >
+        LFP contains no cobalt/nickel; industry commentary (Arthur D. Little 2024,
+        ecyclingcentral 2026 calculator) consistently frames LFP recycling as
+        "not commercially attractive" on raw material value alone -- material
+        value cited around GBP 8-12/kWh (~INR 850-1275/kWh at GBP/INR~106) shredded-for-metals
+        value, net of processing costs. A conservative NET value after cost deduction
+        is used here as a labelled scenario range rather than a precise bottom-up mass balance.
+      year: 2026
+      status: scenario_assumption
+      sensitivity_range_INR_per_kWh: [-200, 900]
+    direct_recycling_INR_per_kWh:
+      value: 600
+      unit: INR/kWh
+      source: "Direct recycling (cathode-to-cathode) typically yields modestly higher net value than hydrometallurgical for LFP due to lower reprocessing energy/cost, per general recycling-route literature; scenario range applied given no LFP-specific Indian direct-recycling cost data located"
+      status: scenario_assumption
+      sensitivity_range_INR_per_kWh: [0, 1100]
+    pyrometallurgical_INR_per_kWh:
+      value: 100
+      unit: INR/kWh
+      source: "Pyrometallurgical routes destroy lithium/iron/phosphate value and are used mainly as a reference benchmark for high-value chemistries, not typically applied to LFP; low reference value used"
+      status: scenario_assumption
+  NMC:
+    hydrometallurgical_INR_per_kWh:
+      value: 4300
+      unit: INR/kWh
+      source: >
+        Converted order-of-magnitude from Nature Communications (2024) life-cycle
+        battery profit study reporting up to $66.67/kWh benefit for NMC via direct
+        recycling after second use, and ecyclingcentral (2026)/Arthur D. Little
+        NMC material-value commentary (~GBP 480-820 recoverable metals per ~75kWh
+        pack, i.e. roughly GBP 6-11/kWh -> paired with hydrometallurgical recovery
+        premium). Used as a literature-anchored scenario value at USD/INR=86.
+      year: 2024
+      status: literature_derived
+      sensitivity_range_INR_per_kWh: [2500, 5800]
+    direct_recycling_INR_per_kWh:
+      value: 5700
+      unit: INR/kWh
+      source: "Converted from Nature Comm (2024) $66.67/kWh peak life-cycle benefit for NMC via direct recycling at USD/INR=86; treated as an upper-anchor scenario value, not a guaranteed market price"
+      year: 2024
+      status: literature_derived
+      sensitivity_range_INR_per_kWh: [3000, 6500]
+    pyrometallurgical_INR_per_kWh:
+      value: 3000
+      unit: INR/kWh
+      source: "Pyrometallurgy recovers Ni/Co/Cu but destroys Li/Mn to slag; used as a lower-value reference benchmark for NMC per general literature"
+      status: scenario_assumption
+
+cost_components:
+  collection_cost_INR_per_kWh:
+    value: 150
+    source: "Order-of-magnitude reverse-logistics/collection cost for India, given cited reverse-logistics gaps in WRI India 2024 report"
+    status: scenario_assumption
+  transportation_cost_INR_per_kWh:
+    value: 100
+    source: "Order-of-magnitude, scenario assumption given hazardous-goods transport requirements for LIBs in India"
+    status: scenario_assumption
+  pretreatment_cost_INR_per_kWh:
+    value: 120
+    source: "Discharge, dismantling, shredding order-of-magnitude cost, scenario assumption"
+    status: scenario_assumption
+
+recovery_efficiency_by_route_pct:
+  hydrometallurgical: 90
+  direct_recycling: 92
+  pyrometallurgical: 60
+  source: "General recycling-route recovery efficiency ordering consistent with literature (pyro < hydro < direct); exact India-specific plant-level figures not located, so used as an ordinal scenario range, not a validated point estimate"
+  status: scenario_assumption
+
+important_limitation: >
+  A complete bottom-up material mass balance (Li/Ni/Co/Mn/Fe/P recovered mass x
+  current market price) was not built for this project, per the brief's fallback
+  provision. Net recycling values above are literature/scenario-anchored, NOT a
+  certified quote from an Indian recycler (e.g. Attero, Lohum, Recyclekaro, Nav
+  Prakriti were identified as active Indian recyclers/EPR consultancies but
+  plant-gate pricing was not publicly available). This limitation is carried into
+  the Limitations section of the final report.

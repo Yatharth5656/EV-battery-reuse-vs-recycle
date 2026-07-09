@@ -1,0 +1,66 @@
+validation:
+  n_rows: 8760
+  expected_rows: 8760
+  row_count_ok: true
+  columns_found:
+  - Power [kW]
+  expected_load_column_found: true
+  n_missing_values: 0
+  missing_value_check_pass: true
+  n_duplicate_rows: 8168
+  duplicate_check_pass: false
+  n_negative_values: 0
+  negative_value_check_pass: true
+  n_zero_values: 0
+  has_timestamp_column: false
+  synthetic_index_required: true
+  synthetic_index_disclosure: No real timestamp present in source file. A synthetic
+    sequential non-leap-year (2021) hourly index was constructed for calendar structure
+    only. No claim is made that the data corresponds to calendar year 2021 or any
+    other real year.
+computed_statistics:
+  annual_energy_MWh: 537.623
+  min_load_kW: 17.4
+  avg_load_kW: 61.372
+  max_load_kW: 167.4
+  load_factor_pct: 36.662
+  p95_kW: 145.5
+  p99_kW: 155.241
+  std_kW: 42.157
+  median_kW: 44.1
+comparison_to_brief_supplied_values:
+  annual_energy_MWh:
+    brief_supplied: 537.62
+    dataset_computed: 537.623
+    abs_pct_difference: 0.001
+    material_discrepancy_gt_1pct: false
+  min_load_kW:
+    brief_supplied: 17.4
+    dataset_computed: 17.4
+    abs_pct_difference: 0.0
+    material_discrepancy_gt_1pct: false
+  avg_load_kW:
+    brief_supplied: 61.37
+    dataset_computed: 61.372
+    abs_pct_difference: 0.003
+    material_discrepancy_gt_1pct: false
+  max_load_kW:
+    brief_supplied: 167.4
+    dataset_computed: 167.4
+    abs_pct_difference: 0.0
+    material_discrepancy_gt_1pct: false
+  load_factor_pct:
+    brief_supplied: 36.66
+    dataset_computed: 36.662
+    abs_pct_difference: 0.005
+    material_discrepancy_gt_1pct: false
+  p95_kW:
+    brief_supplied: 145.5
+    dataset_computed: 145.5
+    abs_pct_difference: 0.0
+    material_discrepancy_gt_1pct: false
+  p99_kW:
+    brief_supplied: 155.24
+    dataset_computed: 155.241
+    abs_pct_difference: 0.001
+    material_discrepancy_gt_1pct: false

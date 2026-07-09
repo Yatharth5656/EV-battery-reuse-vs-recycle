@@ -1,0 +1,71 @@
+# Economic Assumptions
+# Currency: INR throughout (project denominated in India)
+# Status tags: dataset_derived | literature_derived | regulatory | scenario_assumption
+
+project_parameters:
+  discount_rate:
+    value: 0.10
+    unit: fraction/year
+    source: "Typical WACC/discount rate range used for Indian C&I energy-efficiency and BESS project appraisal (RBI base lending rates + risk premium context, industry practice 9-12%)"
+    year: 2026
+    status: literature_derived
+    sensitivity_range: [0.08, 0.13]
+  project_life_years:
+    value: 8
+    unit: years
+    source: "Bounded by second-life EOL threshold reached under projected degradation; recomputed per scenario, 8yr used as base-case anchor"
+    status: scenario_assumption
+    sensitivity_range: [5, 12]
+  currency:
+    value: INR
+    exchange_rate_note: "All values sourced in INR directly from Indian tariff/market data. Where a source was originally in USD (chemistry/recycling literature), converted at USD/INR = 86.0 (indicative rate, July 2026) and explicitly flagged inline."
+    usd_inr_rate_used: 86.0
+    usd_inr_rate_date: "2026-07-08 (approximate, for order-of-magnitude conversion only, not a market quote)"
+    status: scenario_assumption
+
+battery_acquisition:
+  retired_battery_acquisition_cost:
+    value: 0
+    unit: INR/kWh (of usable second-life energy)
+    source: >
+      SCENARIO ASSUMPTION, not a market-quoted price. Framed as the base case
+      where the retired pack is acquired at zero/scrap cost (common framing in
+      second-life literature when the alternative disposition is recycling,
+      i.e., the "opportunity cost" is the foregone recycling value, which is
+      captured separately in NPV_immediate). An explicit sensitivity range is
+      run for cases where the repurposer must pay a positive acquisition price.
+    status: scenario_assumption
+    sensitivity_range_INR_per_kWh: [0, 4000]
+
+repurposing_cost:
+  pack_level_INR_per_kWh:
+    value: 1030
+    unit: INR/kWh
+    source: "Converted from ~$12/kWh pack-level repurposing cost, Neubauer-style process-based cost model (ScienceDirect 2026, Tesla Model S pack case study) at USD/INR=86"
+    year: 2026
+    status: literature_derived
+    sensitivity_range_INR_per_kWh: [860, 3440]
+  module_level_INR_per_kWh:
+    value: 3526
+    unit: INR/kWh
+    source: "Converted from ~$41/kWh module-level repurposing cost, same source as pack-level"
+    year: 2026
+    status: literature_derived
+  note: "Pack-level repurposing (minimal disassembly) used as BASE case per brief's Module 4 framing; module-level used in sensitivity."
+
+om_costs:
+  bess_om_pct_of_capex_per_year:
+    value: 0.02
+    unit: fraction/year
+    source: "Typical O&M cost convention for containerized BESS, 1.5-3% of CAPEX/year range in industry literature"
+    status: literature_derived
+    sensitivity_range: [0.015, 0.03]
+
+reference_new_battery_bess_S0:
+  new_lfp_cell_cost_INR_per_kWh:
+    value: 6708
+    unit: INR/kWh
+    source: "Converted from ~$78/kWh 2024 LFP cell price (ScienceDirect 2026 review) at USD/INR=86, used only for Scenario S0 reference case"
+    year: 2024
+    status: literature_derived
+    sensitivity_range_INR_per_kWh: [6000, 9000]

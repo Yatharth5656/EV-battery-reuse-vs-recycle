@@ -1,0 +1,85 @@
+# Tariff Assumptions
+# Source: MSEDCL (Mahavitaran) LT-II Industrial tariff, MERC Order Case No. 217 of 2024
+# and Review Case No. 75 of 2025, effective 1 July 2025 (FY 2025-26).
+# This is a REAL regulatory tariff, chosen as the project's default Indian DISCOM.
+# Status tags: dataset_derived | literature_derived | regulatory | scenario_assumption
+
+discom:
+  name: "MSEDCL (Mahavitaran) - Maharashtra"
+  category: "LT-II Industrial"
+  source: "MERC MYT Order Case No. 217 of 2024 (28-03-2025) and Review Order Case No. 75 of 2025 (25-06-2025); news confirmation of 1 July 2025 revised rates"
+  status: regulatory
+
+energy_charge:
+  base_rate_low_load_INR_per_kWh:
+    value: 7.86
+    unit: INR/kWh
+    applicability: "Industrial LT connections around 20 kW sanctioned load"
+    source: "MERC-approved revised MSEDCL industrial rate effective 1 July 2025 (press reporting of official order)"
+    status: regulatory
+  base_rate_higher_load_INR_per_kWh:
+    value: 9.15
+    unit: INR/kWh
+    applicability: "Industrial LT connections at higher sanctioned load bands (applies to this project's ~167 kW max demand profile)"
+    source: "Same as above"
+    status: regulatory
+  rate_used_as_base_for_this_project: 9.15
+
+demand_charge:
+  rate_INR_per_kVA_per_month:
+    value: 100
+    unit: INR/kVA/month
+    source: "MSEDCL LT-II industrial demand charge structure (circular reference); flagged for verification against the latest FY2025-26 published schedule as exact figure may have been revised in the June 2025 order"
+    status: literature_derived
+    confidence_note: "Sourced from an MSEDCL circular; base value used pending direct verification against the FY25-26 tariff schedule PDF. Sensitivity range added to bound this uncertainty."
+    sensitivity_range_INR_per_kVA: [80, 150]
+  power_factor_assumed:
+    value: 0.95
+    unit: fraction
+    source: "Assumed to convert kW demand (from load dataset) to kVA billing demand; typical well-managed industrial PF"
+    status: scenario_assumption
+
+time_of_day_structure:
+  source: "MERC Press Note, MYT Order Case No. 217/2024 and Review 75/2025 -- Table 33 ToD Charges and Rebates"
+  status: regulatory
+  peak_hours:
+    window: "17:00-24:00"
+    surcharge_pct: 25
+    applicability: "LT & HT Industrial and Commercial category"
+  solar_hours_rebate:
+    window: "09:00-17:00"
+    rebate_pct_apr_to_sep: -15
+    rebate_pct_oct_to_mar: -25
+    note: "Rebate scheduled to increase in magnitude in later years of the FY2025-26-FY2029-30 control period; base-case project uses FY2025-26 introductory rates only (static single-year tariff, not escalated)."
+  off_peak_other_hours:
+    window: "00:00-09:00 and other hours outside peak/solar windows not otherwise specified"
+    surcharge_pct: 0
+    note: "No explicit surcharge/rebate identified in the sourced MERC materials for this residual window; treated as base energy charge with no ToD adjustment. This is a scenario simplification and is disclosed as such."
+
+other_charges:
+  fixed_charge_per_connection_per_month_INR:
+    value: 150
+    unit: INR/month
+    source: "MSEDCL LT industrial fixed/connection charge order-of-magnitude"
+    status: literature_derived
+  electricity_duty_pct:
+    value: 0
+    note: "Electricity duty applies mainly to non-industrial categories per sourced material (16% residential cited); industrial duty rate not confirmed in sourced material, therefore excluded from the base bill model rather than assumed. Flagged as a data gap."
+    status: scenario_assumption
+  fuel_adjustment_charge:
+    note: "FAC is revised monthly and was not captured with a stable numeric value from available sources; excluded from the base model and disclosed as a limitation (bill may be understated by the FAC component)."
+    status: scenario_assumption
+
+scenario_tariffs_for_sensitivity:
+  # These are the brief's required Base / Low-Spread / High-Spread fallback scenarios,
+  # built AROUND the real MSEDCL structure above by varying only the ToD peak surcharge
+  # magnitude, used in Module 15 sensitivity analysis (not in the base case).
+  base_case:
+    peak_surcharge_pct: 25
+    solar_rebate_pct: -20
+  low_spread:
+    peak_surcharge_pct: 15
+    solar_rebate_pct: -10
+  high_spread:
+    peak_surcharge_pct: 40
+    solar_rebate_pct: -30
