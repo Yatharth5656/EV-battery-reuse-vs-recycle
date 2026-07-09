@@ -1,7 +1,24 @@
 """Module 11: Recycling Pathway Economic Model"""
+import os
 import yaml
 
-with open("config/recycling_assumptions.yaml") as f:
+
+def _find_yaml(filename):
+    """Find a config YAML whether the repo is flat (deployed) or nested (local dev)."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    candidates = [
+        os.path.join(here, filename),
+        os.path.join(here, "..", "config", filename),
+        os.path.join("config", filename),
+        filename,
+    ]
+    for c in candidates:
+        if os.path.exists(c):
+            return c
+    raise FileNotFoundError(f"Could not locate {filename}")
+
+
+with open(_find_yaml("recycling_assumptions.yaml")) as f:
     RECYCLE = yaml.safe_load(f)
 
 
