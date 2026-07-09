@@ -1,10 +1,27 @@
 """Module 04: Tariff Model & Baseline Bill Engine (MSEDCL LT-II Industrial, FY2025-26)"""
+import os
 import pandas as pd
 import numpy as np
 import yaml
 from pathlib import Path
 
-with open("config/tariff_assumptions.yaml") as f:
+
+def _find_yaml(filename):
+    """Find a config YAML whether the repo is flat (deployed) or nested (local dev)."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    candidates = [
+        os.path.join(here, filename),
+        os.path.join(here, "..", "config", filename),
+        os.path.join("config", filename),
+        filename,
+    ]
+    for c in candidates:
+        if os.path.exists(c):
+            return c
+    raise FileNotFoundError(f"Could not locate {filename}")
+
+
+with open(_find_yaml("tariff_assumptions.yaml")) as f:
     TARIFF = yaml.safe_load(f)
 
 BASE_ENERGY_RATE = TARIFF["energy_charge"]["rate_used_as_base_for_this_project"]
@@ -32,63 +49,3 @@ def build_tariff_series(index: pd.DatetimeIndex) -> pd.Series:
 
     tariff[is_peak] = BASE_ENERGY_RATE * (1 + PEAK_SURCHARGE)
     solar_apr_sep = is_solar & is_apr_sep
-    solar_oct_mar = is_solar & ~is_apr_sep
-    tariff[solar_apr_sep] = BASE_ENERGY_RATE * (1 - 0.15)
-    tariff[solar_oct_mar] = BASE_ENERGY_RATE * (1 - 0.25)
-
-    return tariff
-
-
-def compute_bill(load_kW: pd.Series, tariff_series: pd.Series) -> dict:
-    """Compute annual bill = energy charge + demand charge + fixed charge."""
-    energy_cost = float((load_kW * tariff_series).sum())  # INR, 1h resolution => kWh
-
-    monthly_max_kW = load_kW.resample("MS").max()
-    monthly_max_kVA = monthly_max_kW / PF
-    demand_cost = float((monthly_max_kVA * DEMAND_RATE).sum())
-
-    n_months = load_kW.resample("MS").size().shape[0]
-    fixed_cost = FIXED_CHARGE * n_months
-
-    total = energy_cost + demand_cost + fixed_cost
-    return {
-        "energy_cost_INR": round(energy_cost, 2),
-        "demand_cost_INR": round(demand_cost, 2),
-        "fixed_cost_INR": round(fixed_cost, 2),
-        "total_annual_bill_INR": round(total, 2),
-    }
-
-
-def manual_month_check(load_kW: pd.Series, tariff_series: pd.Series, month_ts: str) -> dict:
-    """Independent manual recomputation of one month's bill for validation (Check #5)."""
-    mask = (load_kW.index.to_period("M") == pd.Period(month_ts, freq="M"))
-    m_load = load_kW[mask]
-    m_tariff = tariff_series[mask]
-    energy_cost = float((m_load * m_tariff).sum())
-    demand_cost = float((m_load.max() / PF) * DEMAND_RATE)
-    total = energy_cost + demand_cost + FIXED_CHARGE
-    return {"month": month_ts, "energy_cost_INR": round(energy_cost, 2),
-            "demand_cost_INR": round(demand_cost, 2), "total_INR": round(total, 2)}
-
-
-if __name__ == "__main__":
-    df = pd.read_csv("data/processed/load_profile_validated.csv", index_col=0, parse_dates=True)
-    load = df["load_kW"]
-
-    tariff_series = build_tariff_series(load.index)
-    tariff_series.to_csv("data/processed/tariff_series_hourly.csv")
-
-    baseline_bill = compute_bill(load, tariff_series)
-    print("=== BASELINE ANNUAL BILL (no BESS) ===")
-    for k, v in baseline_bill.items():
-        print(f"{k}: INR {v:,.2f}")
-
-    # Validation check: zero-size BESS reproduces baseline (trivial here, confirmed structurally
-    # in dispatch modules where BESS power/energy = 0 -> P_grid = P_load identically)
-
-    check = manual_month_check(load, tariff_series, "2021-07")
-    print("\n=== MANUAL VALIDATION: July bill recomputed independently ===")
-    print(check)
-
-    Path("results/tables").mkdir(parents=True, exist_ok=True)
-    pd.DataFrame([baseline_bill]).to_csv("results/tables/table3_baseline_bill.csv", index=False)
